@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<!--
+  Senior Year Questions
+  Fichiers : index.html + style.css + script.js
+  Aucun serveur, aucune base de données : ouvre simplement index.html dans le navigateur.
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questionnaire</title>
+
+  <!-- Polices (optionnelles) : sans connexion, le site utilise les polices du système -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+/* ==========================================================
+   Senior Year Questions — style.css
+   Utilise des propriétés logiques (inline-start / inline-end)
+   pour que tout fonctionne en RTL (arabe) ET en LTR (français).
+   ========================================================== */
+
+/* ---------- 1. Variables (modifie les couleurs ici) ---------- */
+:root {
+  --cream:      #fff8f0;
+  --lavender:   #ece4ff;
+  --lavender-2: #d9ccff;
+  --purple:     #7b5cd6;
+  --purple-dk:  #4a3590;
+  --pink:       #ff8fb8;
+  --pink-soft:  #ffd9e8;
+  --ink:        #3a2a63;
+  --muted:      #7d70a3;
+  --white:      #ffffff;
+
+  --radius:     28px;
+  --shadow:     0 10px 0 -2px rgba(123, 92, 214, .14), 0 18px 36px -12px rgba(123, 92, 214, .25);
+
+  --font-display: "Baloo Bhaijaan 2", "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-body:    "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }               /* défilement fluide */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  color: var(--ink);
+  line-height: 1.7;
+  background:
+    radial-gradient(circle at 12% 8%,  var(--pink-soft) 0, transparent 38%),
+    radial-gradient(circle at 90% 18%, var(--lavender) 0, transparent 42%),
+    radial-gradient(circle at 50% 100%, var(--lavender) 0, transparent 45%),
+    var(--cream);
+  background-attachment: fixed;
+}
+
+main { flex: 1; width: min(100% - 2rem, 760px); margin-inline: auto; padding-block: 1.5rem 3rem; }
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: 12px; }
+
+/* ---------- 3. Barre du haut ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+  padding: .6rem 1rem;
+  background: rgba(255, 248, 240, .85);
+  backdrop-filter: blur(10px);
+  border-block-end: 2px dashed var(--lavender-2);
+}
+.nav { display: flex; gap: .35rem; flex-wrap: wrap; flex: 1; }
+.nav-btn {
+  border: 0; background: transparent; padding: .35rem .8rem; border-radius: 999px;
+  font-weight: 600; font-size: .92rem; color: var(--muted);
+  transition: background .2s, color .2s, transform .2s;
+}
+.nav-btn:hover { background: var(--lavender); color: var(--purple-dk); transform: translateY(-2px); }
+.nav-btn.active { background: var(--purple); color: var(--white); }
+.lang-btn {
+  border: 2px solid var(--purple); background: var(--white); color: var(--purple);
+  padding: .25rem .9rem; border-radius: 999px; font-weight: 700;
+  transition: background .2s, color .2s;
+}
+.lang-btn:hover { background: var(--purple); color: var(--white); }
+
+/* ---------- 4. Accueil (hero) ---------- */
+.hero {
+  position: relative; text-align: center;
+  padding: 3.5rem 1.2rem 3rem; margin-top: 1rem;
+  background: var(--white);
+  border: 3px solid var(--lavender-2);
+  border-radius: 40px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.hero-note {
+  display: inline-block; margin: 1rem 0 2.2rem; padding: .7rem 1.6rem;
+  animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) both;
+  font-size: clamp(1.3rem, 5vw, 1.8rem); font-weight: 800; color: var(--purple-dk);
+  background: var(--lavender); border: 2px dashed var(--purple); border-radius: 999px;
+}
+
+/* Autocollants flottants */
+.sticker { position: absolute; font-size: clamp(1.6rem, 5vw, 2.6rem); animation: float 5s ease-in-out infinite; user-select: none; }
+.s1 { top: 8%;  inset-inline-start: 7%;  animation-delay: 0s; }
+.s2 { top: 14%; inset-inline-end: 8%;    animation-delay: -1s; }
+.s3 { top: 52%; inset-inline-start: 4%;  animation-delay: -2s; }
+.s4 { top: 58%; inset-inline-end: 5%;    animation-delay: -3s; }
+.s5 { bottom: 6%; inset-inline-start: 18%; animation-delay: -1.5s; }
+.s6 { bottom: 8%; inset-inline-end: 20%;   animation-delay: -2.5s; }
+
+/* ---------- 5. Boutons ---------- */
+.cta, .btn {
+  border: 0; border-radius: 999px; font-weight: 700;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.cta {
+  padding: .9rem 2.4rem; font-size: 1.25rem; color: var(--white);
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  box-shadow: 0 8px 0 var(--purple-dk), 0 16px 24px -8px rgba(123, 92, 214, .5);
+  animation: wiggle 2.8s ease-in-out infinite;
+}
+.cta:hover  { transform: translateY(-3px) scale(1.04); animation-play-state: paused; }
+.cta:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--purple-dk); }
+
+.btn {
+  padding: .6rem 1.3rem; background: var(--purple); color: var(--white);
+  box-shadow: 0 5px 0 var(--purple-dk);
+}
+.btn:hover  { transform: translateY(-2px); }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--purple-dk); }
+.btn.ghost  { background: var(--white); color: var(--purple); border: 2px solid var(--purple); box-shadow: 0 5px 0 var(--lavender-2); }
+
+.row { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; margin-block: 1rem; }
+
+/* ---------- 6. Titres de pages ---------- */
+.page-head { text-align: center; margin-bottom: 1rem; }
+.page-head h2 { font-family: var(--font-display); font-size: clamp(1.7rem, 6vw, 2.4rem); margin: 0; color: var(--purple); }
+.page-head p  { margin: .2rem 0 0; color: var(--muted); }
+
+.notice {
+  background: var(--lavender); border: 2px dashed var(--lavender-2);
+  border-radius: 20px; padding: .8rem 1.1rem; margin-block: 1rem; font-size: .95rem;
+}
+
+/* ---------- 7. Progression ---------- */
+.progress {
+  position: sticky; top: 3.7rem; z-index: 20;
+  display: flex; align-items: center; gap: .8rem;
+  padding: .55rem 1rem; margin-block: 1rem;
+  background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px);
+  border: 2px solid var(--lavender-2); border-radius: 999px;
+}
+.progress-track { flex: 1; height: 14px; background: var(--lavender); border-radius: 999px; overflow: hidden; }
+.progress-fill  { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--pink), var(--purple)); transition: width .4s cubic-bezier(.3, 1.4, .5, 1); }
+.progress-text  { font-weight: 700; font-size: .9rem; white-space: nowrap; direction: ltr; unicode-bidi: isolate; } /* évite « 26 / 0 » en RTL */
+
+/* ---------- 8. Cartes de questions ---------- */
+.cards { display: grid; gap: 1.1rem; }
+
+.card {
+  position: relative; display: grid; gap: .6rem;
+  padding: 1.2rem 1.3rem 1.3rem;
+  background: var(--white);
+  border: 3px solid var(--lavender-2); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform .25s, border-color .25s;
+}
+.card:hover, .card:focus-within { transform: translateY(-4px) rotate(-.4deg); border-color: var(--purple); }
+.card.filled { border-color: var(--pink); background: linear-gradient(180deg, #fff, #fff4f9); }
+
+.card-top { display: flex; align-items: center; gap: .8rem; }
+.q-num {
+  flex: none; width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
+  border-radius: 50%; background: var(--lavender); color: var(--purple-dk); font-weight: 800;
+}
+.card.filled .q-num { background: var(--pink); color: var(--white); }
+.q-text  { margin: 0; font-weight: 700; font-size: 1.12rem; line-height: 1.5; flex: 1; }
+
+.card input {
+  width: 100%; padding: .75rem 1.1rem;
+  background: var(--cream); border: 2px solid var(--lavender-2); border-radius: 18px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.card input::placeholder { color: #b3a8d1; }
+.card input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px var(--lavender); }
+
+.submit-zone { text-align: center; margin-top: 2rem; }
+
+/* ---------- 9. Page de remerciement ---------- */
+.thanks-card {
+  text-align: center; padding: 2.5rem 1.2rem; margin-top: 1rem;
+  background: var(--white); border: 3px solid var(--pink); border-radius: 40px; box-shadow: var(--shadow);
+}
+.thanks-emoji { font-size: 4rem; animation: float 3s ease-in-out infinite; }
+.thanks-card h2 { font-family: var(--font-display); font-size: clamp(1.9rem, 7vw, 2.8rem); color: var(--purple); margin: .4rem 0 0; }
+.thanks-text  { font-size: 1.3rem; font-weight: 700; margin: .2rem 0 1rem; }
+.thanks-small { color: var(--muted); font-size: .9rem; }
+
+/* ---------- 11. Résultats ---------- */
+.tally { display: grid; gap: .9rem; margin-top: 1rem; }
+.tally-card { padding: 1rem 1.2rem; background: var(--white); border: 2px solid var(--lavender-2); border-radius: 22px; }
+.tally-card h4 { margin: 0 0 .5rem; font-size: 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { padding: .15rem .8rem; border-radius: 999px; background: var(--lavender); font-weight: 600; font-size: .9rem; }
+.chip:first-child { background: var(--pink-soft); }
+.chip b { color: var(--purple); direction: ltr; unicode-bidi: isolate; }
+
+/* ---------- 12. Modal, loader, toast ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem;
+  background: rgba(74, 53, 144, .45); backdrop-filter: blur(4px);
+}
+.modal-box {
+  width: min(100%, 380px); text-align: center; padding: 1.8rem 1.4rem;
+  background: var(--white); border: 3px solid var(--lavender-2); border-radius: 34px; box-shadow: var(--shadow);
+  animation: pop .35s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.modal-emoji { font-size: 3rem; }
+.modal-box h3 { font-family: var(--font-display); font-size: 1.6rem; margin: .2rem 0; color: var(--purple); }
+
+.toast {
+  position: fixed; bottom: 1.4rem; inset-inline: 1rem; margin-inline: auto; width: fit-content; max-width: 92%;
+  z-index: 120; padding: .7rem 1.4rem; border-radius: 999px;
+  background: var(--purple-dk); color: var(--white); font-weight: 600; text-align: center;
+  animation: pop .3s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+
+/* Confettis */
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 110; overflow: hidden; }
+.confetto { position: absolute; top: -2rem; animation: fall linear forwards; }
+
+/* ---------- 13. Animations ---------- */
+@keyframes pop    { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes float  { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-14px) rotate(8deg); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 8% { transform: rotate(-2.5deg); } 16% { transform: rotate(2.5deg); } 24% { transform: rotate(0); } }
+@keyframes fall   { to { transform: translateY(110vh) rotate(540deg); opacity: .9; } }
+
+/* Respect des préférences "réduire les animations" */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- 14. Mobile ---------- */
+@media (max-width: 560px) {
+  .topbar { justify-content: space-between; }
+  .nav { order: 3; width: 100%; justify-content: center; margin: 0; }
+  .progress { top: 6.2rem; }
+  .hero { padding-block: 3rem 2.5rem; }
+  .sticker.s5, .sticker.s6 { display: none; }
+  .add-row { flex-direction: column; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ================= BARRE DE NAVIGATION ================= -->
+  <header class="topbar">
+    <nav class="nav" aria-label="Main">
+      <button class="nav-btn" data-go="home"    data-i18n="nav_home">الرئيسية</button>
+      <button class="nav-btn" data-go="quiz"    data-i18n="nav_quiz">الاستبيان</button>
+      <button class="nav-btn" data-go="results" data-i18n="nav_results">الإجابات</button>
+    </nav>
+
+    <button class="lang-btn" id="langBtn" type="button">Français</button>
+  </header>
+
+  <main>
+
+    <!-- ================= ACCUEIL ================= -->
+    <section class="view" id="view-home" aria-label="Home">
+      <div class="hero">
+
+        <p class="hero-note" data-i18n="hero_note">ما كاين حتى تسجيل، وما تكتبش اسمك.</p>
+
+        <button class="cta" id="startBtn" type="button" data-i18n="hero_cta">يلا نبدأو</button>
+
+      </div>
+    </section>
+
+    <!-- ================= QUESTIONNAIRE ================= -->
+    <section class="view" id="view-quiz" hidden aria-label="Quiz">
+
+      <!-- Indicateur de progression (collé en haut pendant le défilement) -->
+      <div class="progress" aria-live="polite">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">0 / 0</span>
+      </div>
+
+      <!-- Les cartes de questions sont générées par script.js -->
+      <form id="quizForm" class="cards" autocomplete="off" novalidate></form>
+
+      <div class="submit-zone">
+        <button class="cta" id="submitBtn" type="button" data-i18n="submit">إرسال الإجابات 💌</button>
+      </div>
+    </section>
+
+    <!-- ================= MERCI ================= -->
+    <section class="view" id="view-thanks" hidden aria-labelledby="thanksTitle">
+      <div class="thanks-card">
+        <div class="thanks-emoji" aria-hidden="true">🎓💜</div>
+        <h2 id="thanksTitle" data-i18n="thanks_title">شكراً على المشاركة! ❤️</h2>
+        <p class="thanks-text" data-i18n="thanks_text">دفعتنا تبقى ديما ذكرى ما تتنساش!</p>
+        <p class="thanks-small" data-i18n="thanks_small">تم حفظ إجاباتك (مجهولة) في هذا الجهاز.</p>
+        <div class="row">
+          <button class="btn" id="againBtn" type="button" data-i18n="thanks_again">جاوب مرة أخرى 🔁</button>
+          <button class="btn ghost" data-go="home" data-i18n="thanks_home">الرئيسية 🏠</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RÉPONSES / EXPORT ================= -->
+    <section class="view" id="view-results" hidden aria-labelledby="resultsTitle">
+      <div class="page-head">
+        <h2 id="resultsTitle" data-i18n="results_title">الإجابات 📦</h2>
+      </div>
+
+      <div class="notice" id="resultsCount"></div>
+
+      <div class="tally" id="tally"></div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL DE CONFIRMATION ================= -->
+  <div class="modal" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <div class="modal-emoji" aria-hidden="true">🤔</div>
+      <h3 id="confirmTitle" data-i18n="confirm_title">واش متأكد؟</h3>
+      <p id="confirmText" data-i18n="confirm_text">بعد الإرسال ما تقدرش تبدل إجاباتك.</p>
+      <div class="row">
+        <button class="btn" id="confirmYes" type="button" data-i18n="confirm_yes">إي، ارسل! 🚀</button>
+        <button class="btn ghost" id="confirmNo" type="button" data-i18n="confirm_no">لا، نراجع 👀</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="confetti" aria-hidden="true"></div>
+
+  <script>
+/* ==========================================================
+   Senior Year Questions — script.js
+   JavaScript pur, aucune dépendance, aucun serveur.
+   Tout est stocké dans le localStorage du navigateur.
+
+   Sommaire :
+   1. Questions (à modifier ici)
+   2. Textes de l'interface (arabe / français)
+   3. Stockage local
+   4. Navigation entre les pages
+   5. Questionnaire
+   6. Utilitaires de texte
+   7. Réponses et statistiques
+   8. Petits utilitaires (toast, confettis, langue)
+   9. Démarrage
+   ========================================================== */
+
+"use strict";
+
+/* ---------- 1. QUESTIONS ----------
+   Pour ajouter / retirer une question : modifie simplement cette liste. */
+const QUESTIONS = [
+  { ar: "أكثر شخص يعرف يلبس؟",
+    fr: "Qui sait le mieux s'habiller ?" },
+  { ar: "أكثر شخص يجي روتار؟",
+    fr: "Qui arrive toujours en retard ?" },
+  { ar: "أكثر شخص يضحك في الدفعة؟",
+    fr: "Qui rit le plus dans la promo ?" },
+  { ar: "أكثر شخص تحسو مسؤول؟",
+    fr: "Qui te semble le plus responsable ?" },
+  { ar: "أكثر شخص يحب يحضر ليكور؟",
+    fr: "Qui aime le plus assister aux cours ?" },
+  { ar: "أكثر شخص ديما يقول ما قريتش ويجيب مليح؟",
+    fr: "Qui dit toujours « j'ai rien révisé » et a quand même de bonnes notes ?" },
+  { ar: "أكثر شخص عندو كاريزما؟",
+    fr: "Qui a le plus de charisme ?" },
+  { ar: "أكثر شخص يدير الجو؟",
+    fr: "Qui met le plus l'ambiance ?" },
+  { ar: "أكثر شخص ينعس في الكلاس؟",
+    fr: "Qui s'endort le plus en classe ?" },
+  { ar: "أكثر شخص ديما يسقسي على les cours؟",
+    fr: "Qui demande toujours où en sont les cours ?" },
+  { ar: "أكثر شخص عصبي؟",
+    fr: "Qui est le plus nerveux ?" },
+  { ar: "أكثر شخص يخدم في آخر لحظة؟",
+    fr: "Qui travaille à la dernière minute ?" },
+  { ar: "أكثر شخص اجتماعي؟",
+    fr: "Qui est le plus sociable ?" },
+  { ar: "أكثر شخص غامض؟",
+    fr: "Qui est le plus mystérieux ?" },
+  { ar: "أكثر شخص يعرف يتصرف في المواقف الصعيبة؟",
+    fr: "Qui sait le mieux gérer les situations difficiles ?" },
+  { ar: "أكثر شخص يهدر بزاف؟",
+    fr: "Qui parle le plus ?" },
+  { ar: "أكثر شخص ديما تليفونو في يدو؟",
+    fr: "Qui a toujours son téléphone à la main ?" },
+  { ar: "أكثر شخص منظم؟",
+    fr: "Qui est le plus organisé ?" },
+  { ar: "أكثر شخص فوضوي؟",
+    fr: "Qui est le plus bordélique ?" },
+  { ar: "أكثر شخص يضحك حتى في وقت الجد؟",
+    fr: "Qui rit même quand c'est sérieux ?" },
+  { ar: "أكثر شخص يقدر ينقذ المجموعة في travail de groupe؟",
+    fr: "Qui peut sauver le groupe dans un travail de groupe ?" },
+  { ar: "أكثر شخص يختفي ويرجع وكأن والو ما صرا؟",
+    fr: "Qui disparaît puis revient comme si de rien n'était ?" },
+  { ar: "أكثر شخص عندو ثقة في روحو؟",
+    fr: "Qui a le plus confiance en lui ?" },
+  { ar: "أكثر شخص يفهم الدرس من أول مرة؟",
+    fr: "Qui comprend le cours dès la première fois ?" },
+  { ar: "أكثر شخص يستفزك؟",
+    fr: "Qui t'énerve le plus (sans le vouloir) ?" },
+  { ar: "أكثر شخص فكاهي؟",
+    fr: "Qui est le plus drôle ?" }
+];
+
+/* ---------- 2. TEXTES DE L'INTERFACE ---------- */
+const I18N = {
+  ar: {
+    nav_home: "الرئيسية", nav_quiz: "الاستبيان", nav_results: "الإجابات",
+    hero_cta: "يلا نبدأو",
+    hero_note: "جاوب بدون ما تسجل اسمك",
+    quiz_title: "شكون يستاهل اللقب؟ 🏆",
+    quiz_hint: "اكتب الاسم كيما تحب (اسم، لقب، أو حتى كنية 😄). تقدر تخلي أسئلة فارغة.",
+    placeholder: "اكتب الاسم هنا...",
+    progress: "{n} / {t} ✅",
+    submit: "إرسال الإجابات 💌",
+    confirm_title: "واش متأكد؟",
+    confirm_text: "بعد الإرسال ما تقدرش تبدل إجاباتك.",
+    confirm_yes: "إي، ارسل! 🚀", confirm_no: "لا، نراجع 👀",
+    thanks_title: "شكراً على المشاركة! ❤️",
+    thanks_text: "دفعتنا تبقى ديما ذكرى ما تتنساش!",
+    thanks_small: "تم حفظ إجاباتك (مجهولة) في هذا الجهاز.",
+    thanks_again: "جاوب مرة أخرى 🔁", thanks_home: "الرئيسية 🏠",
+    results_title: "الإجابات 📦",
+    results_count: "عدد الاستمارات المحفوظة في هذا الجهاز: {n}",
+    no_results: "ما كاين حتى إجابة محفوظة بعد. 🌱",
+    no_answer: "ما كاين حتى جواب", t_nothing: "جاوب على سؤال واحد على الأقل 😄",
+    t_storage: "المتصفح ما سمحش بالتخزين ⚠️",
+    other_lang: "Français"
+  },
+  fr: {
+    nav_home: "Accueil", nav_quiz: "Questionnaire", nav_results: "Réponses",
+    hero_cta: "C'est parti",
+    hero_note: "Réponds sans t'inscrire, sans écrire ton nom",
+    quiz_title: "Qui mérite le titre ? 🏆",
+    quiz_hint: "Écris le nom comme tu veux (prénom, nom, surnom 😄). Tu peux laisser des questions vides.",
+    placeholder: "Écris le nom ici...",
+    progress: "{n} / {t} ✅",
+    submit: "Envoyer mes réponses 💌",
+    confirm_title: "Tu es sûr(e) ?",
+    confirm_text: "Après l'envoi, tu ne pourras plus modifier tes réponses.",
+    confirm_yes: "Oui, j'envoie ! 🚀", confirm_no: "Non, je relis 👀",
+    thanks_title: "Merci d'avoir participé ! ❤️",
+    thanks_text: "Notre promo restera toujours un souvenir inoubliable !",
+    thanks_small: "Tes réponses (anonymes) sont enregistrées sur cet appareil.",
+    thanks_again: "Répondre à nouveau 🔁", thanks_home: "Accueil 🏠",
+    results_title: "Réponses 📦",
+    results_count: "Questionnaires enregistrés sur cet appareil : {n}",
+    no_results: "Aucune réponse enregistrée pour l'instant. 🌱",
+    no_answer: "Aucune réponse", t_nothing: "Réponds à au moins une question 😄",
+    t_storage: "Le navigateur refuse le stockage ⚠️",
+    other_lang: "العربية"
+  }
+};
+
+/* ---------- 3. STOCKAGE LOCAL ---------- */
+const KEYS = {
+  answers: "dbf_submissions",  // questionnaires envoyés (anonymes)
+  draft: "dbf_draft2",          // brouillon en cours
+  lang: "dbf_lang"             // langue choisie
+};
+
+/** Lit une valeur JSON du localStorage (retourne `fallback` en cas d'erreur). */
+function load(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+
+/** Écrit une valeur JSON. Retourne false si le navigateur refuse. */
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) { toast("t_storage"); return false; }
+}
+
+/* ---------- Raccourcis DOM ---------- */
+const $  = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+let lang = load(KEYS.lang, "ar");
+const t = (key) => I18N[lang][key];
+
+/* ---------- 4. NAVIGATION ---------- */
+function go(view) {
+  $$(".view").forEach((v) => (v.hidden = v.id !== "view-" + view));
+  $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.go === view));
+  if (view === "results") renderResults();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Tous les éléments avec data-go="..." changent de page
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-go]");
+  if (target) { e.preventDefault(); go(target.dataset.go); }
+});
+
+/* ---------- 5. QUESTIONNAIRE ---------- */
+const form = $("#quizForm");
+
+/** Construit les cartes (une fois). Les textes sont mis à jour par applyLang(). */
+function buildQuiz() {
+  const draft = load(KEYS.draft, []);
+  form.innerHTML = "";
+
+  QUESTIONS.forEach((q, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+
+    const num = document.createElement("span");
+    num.className = "q-num";
+    num.textContent = i + 1;
+
+    const text = document.createElement("label");
+    text.className = "q-text";
+    text.htmlFor = "q" + i;
+
+    top.append(num, text);
+
+    // Champ texte libre : AUCUNE liste de noms proposée
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "q" + i;
+    input.maxLength = 60;
+    input.autocomplete = "off";
+    input.value = draft[i] || "";
+
+    input.addEventListener("input", () => { saveDraft(); updateProgress(); });
+    // Entrée = passer à la question suivante (au lieu de valider)
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const next = $("#q" + (i + 1));
+      if (next) { next.focus(); next.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
+
+    card.append(top, input);
+    form.append(card);
+  });
+}
+
+/** Met à jour le texte des questions + placeholders selon la langue. */
+function renderQuizTexts() {
+  QUESTIONS.forEach((q, i) => {
+    const card = form.querySelectorAll(".card")[i];
+    if (!card) return;
+    card.querySelector(".q-text").textContent = q[lang];
+    card.querySelector("input").placeholder = t("placeholder");
+  });
+  updateProgress();
+}
+
+/** Lit les réponses actuelles (tableau de textes nettoyés). */
+function readAnswers() {
+  return QUESTIONS.map((_, i) => cleanName($("#q" + i).value));
+}
+
+function saveDraft() { save(KEYS.draft, readAnswers()); }
+
+/** Met à jour la barre de progression et le style des cartes remplies. */
+function updateProgress() {
+  const answers = readAnswers();
+  const done = answers.filter(Boolean).length;
+  const total = QUESTIONS.length;
+  $("#progressFill").style.width = (done / total) * 100 + "%";
+  $("#progressText").textContent = t("progress").replace("{n}", done).replace("{t}", total);
+  Array.from(form.querySelectorAll(".card")).forEach((card, i) => card.classList.toggle("filled", !!answers[i]));
+}
+
+/** Réinitialise le questionnaire. */
+function resetQuiz() {
+  form.querySelectorAll("input").forEach((inp) => (inp.value = ""));
+  localStorage.removeItem(KEYS.draft);
+  updateProgress();
+}
+
+/* --- Envoi : bouton → confirmation → chargement → sauvegarde → remerciements --- */
+$("#submitBtn").addEventListener("click", () => {
+  if (!readAnswers().some(Boolean)) { toast("t_nothing"); return; }
+  $("#confirmModal").hidden = false;
+  $("#confirmYes").focus();
+});
+$("#confirmNo").addEventListener("click", () => ($("#confirmModal").hidden = true));
+$("#confirmModal").addEventListener("click", (e) => { if (e.target.id === "confirmModal") e.currentTarget.hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#confirmModal").hidden = true; });
+
+$("#confirmYes").addEventListener("click", () => {
+  $("#confirmModal").hidden = true;
+  // Anonyme : aucun nom, aucune date, juste un identifiant aléatoire
+  const submission = { id: Math.random().toString(36).slice(2, 8), answers: readAnswers() };
+  const all = load(KEYS.answers, []);
+  all.push(submission);
+  if (!save(KEYS.answers, all)) return;
+  resetQuiz();
+  go("thanks");
+  launchConfetti();
+});
+
+$("#againBtn").addEventListener("click", () => go("quiz"));
+$("#startBtn").addEventListener("click", () => go("quiz"));
+
+/* ---------- 6. UTILITAIRES DE TEXTE ---------- */
+
+/** Nettoie un nom : espaces en trop retirés. */
+function cleanName(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+
+/** Clé de comparaison : sans majuscules, accents ni tashkeel. */
+function normalize(s) {
+  return cleanName(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, "");
+}
+
+/* ---------- 7. RÉPONSES, STATISTIQUES, EXPORT ---------- */
+function renderResults() {
+  const all = load(KEYS.answers, []);
+  $("#resultsCount").textContent = t("results_count").replace("{n}", all.length);
+
+  const box = $("#tally");
+  box.innerHTML = "";
+  if (!all.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = t("no_results");
+    box.append(p);
+    return;
+  }
+
+  QUESTIONS.forEach((q, qi) => {
+    // Compte les noms (comparaison sans accents / majuscules)
+    const counts = new Map();
+    all.forEach((s) => {
+      const raw = cleanName(s.answers[qi]);
+      if (!raw) return;
+      const key = normalize(raw);
+      const entry = counts.get(key) || { label: raw, n: 0 };
+      entry.n++;
+      counts.set(key, entry);
+    });
+    const top = Array.from(counts.values()).sort((a, b) => b.n - a.n).slice(0, 3);
+
+    const card = document.createElement("div");
+    card.className = "tally-card";
+    const h = document.createElement("h4");
+    h.textContent = q[lang];
+    const chips = document.createElement("div");
+    chips.className = "chips";
+
+    if (!top.length) {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.textContent = t("no_answer");
+      chips.append(c);
+    }
+    const medals = ["🥇", "🥈", "🥉"];
+    top.forEach((entry, i) => {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.append(medals[i] + " " + entry.label + " ");
+      const b = document.createElement("b");
+      b.textContent = "×" + entry.n;
+      c.append(b);
+      chips.append(c);
+    });
+    card.append(h, chips);
+    box.append(card);
+  });
+}
+
+/* ---------- 8. UTILITAIRES ---------- */
+let toastTimer;
+/** Petit message temporaire. `key` = clé dans I18N. */
+function toast(key) {
+  const el = $("#toast");
+  el.textContent = t(key);
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), 2400);
+}
+
+/** Pluie d'emojis de fête. */
+function launchConfetti() {
+  const layer = $("#confetti");
+  const pieces = ["🎉", "🎓", "💜", "🌸", "✨", "😂", "🎈"];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("span");
+    s.className = "confetto";
+    s.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+    s.style.left = Math.random() * 100 + "%";
+    s.style.fontSize = 1 + Math.random() * 1.4 + "rem";
+    s.style.animationDuration = 2.2 + Math.random() * 2.2 + "s";
+    s.style.animationDelay = Math.random() * 0.8 + "s";
+    layer.append(s);
+  }
+  setTimeout(() => (layer.innerHTML = ""), 6000);
+}
+
+/** Applique la langue : texte, direction (RTL/LTR) et rendu dynamique. */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  $("#langBtn").textContent = t("other_lang");
+
+  renderQuizTexts();
+  if (!$("#view-results").hidden) renderResults();
+}
+
+$("#langBtn").addEventListener("click", () => {
+  lang = lang === "ar" ? "fr" : "ar";
+  save(KEYS.lang, lang);
+  applyLang();
+});
+
+/* ---------- 9. DÉMARRAGE ---------- */
+buildQuiz();
+applyLang();
+go("home");
+
+</script>
+</body>
+</html>
